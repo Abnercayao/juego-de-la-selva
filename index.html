@@ -28,12 +28,37 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #071410; ove
 <p id="falla" hidden>No se pudo cargar una imagen del juego. Ciérralo y ábrelo otra vez.</p>
 <script>
 window.SELVA_ARCHIVOS = {
-figuras: 'upload-496e53613dc2fb32.bin', peso: 1918933,
+paquete: 'upload-625f6c57b250c1f3.bin', peso: 4909849,
 'audio/base.mp3': 'upload-2a64a4d017084699.mp3',
 'audio/tambores.mp3': 'upload-5af92cc2f3d1e7ce.mp3',
 'audio/tension.mp3': 'upload-c3e55357264c7d47.mp3'
 };
+window.SELVA_PROPIO = true;
+(function () { // baja un solo paquete: primero el código, luego las figuras y al final los mapas, mientras ya se juega
+const donde = window.SELVA_ARCHIVOS, listas = {}; let avance = 0, avisa = null, si, no, corre = false, lista = false;
+const base = new Promise((a, b) => { si = a; no = b; }); base.catch(() => {});
+window.SELVA_DE = q => listas[q] || donde[q] || q;
+window.SELVA_TRAE = f => { avisa = f; f(avance); return base; };
+async function baja() {
+const r = await fetch(donde.paquete); if (!r.ok) throw new Error('paquete');
+let b = new Uint8Array(donde.peso), n = 0, ind = null, ini = 0, k = 0, fin = 0;
+const mira = () => {
+if (!ind) { if (n < 4) return; const h = new DataView(b.buffer).getUint32(0, true); if (n < 4 + h) return; ind = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + h))); ini = 4 + h; fin = ini + ind.piezas.slice(0, ind.base).reduce((s, q) => s + q[1], 0); }
+avance = Math.max(avance, Math.min(1, n / fin)); if (avisa && !lista) avisa(avance);
+while (k < ind.piezas.length && n >= ini + ind.piezas[k][1]) {
+const [q, l] = ind.piezas[k++], t = b.slice(ini, ini + l); ini += l;
+if (q === 'juego.js') { if (!corre) { corre = true; const s = document.createElement('script'); s.src = URL.createObjectURL(new Blob([t], { type: 'text/javascript' })); document.body.appendChild(s); } }
+else if (!listas[q]) listas[q] = URL.createObjectURL(new Blob([t], { type: 'image/webp' }));
+if (k === ind.base) { lista = true; si(); }
+}
+};
+const suma = v => { if (n + v.length > b.length) { const c = new Uint8Array((n + v.length) * 2); c.set(b); b = c; } b.set(v, n); n += v.length; mira(); };
+if (r.body && r.body.getReader) { const l = r.body.getReader(); for (;;) { const { done, value } = await l.read(); if (done) break; suma(value); } } else suma(new Uint8Array(await r.arrayBuffer()));
+if (!ind || k < ind.piezas.length) throw new Error('incompleto');
+}
+const otra = v => baja().catch(() => { if (v < 3) return new Promise(s => setTimeout(s, 1200 * (v + 1))).then(() => otra(v + 1)); no(new Error('red')); if (!corre) document.getElementById('falla').hidden = false; });
+otra(0);
+})();
 </script>
-<script src="upload-c02f0d89c945ea51.js"></script>
 </body>
 </html>
