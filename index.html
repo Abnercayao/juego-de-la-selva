@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Juego de la selva</title>
+<meta name="description" content="Juego de defensa de torres en la selva peruana. Prototipo.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#071410">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Juego de la selva">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="upload-0e9541b7b0645436.png">
+<link rel="icon" type="image/png" href="upload-0e9541b7b0645436.png">
+<style>
+:root { color-scheme: dark }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #071410; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent }
+#lienzo { position: fixed; left: 0; top: 0; transform-origin: 0 0; display: block; touch-action: none }
+#orilla { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) }
+#falla { position: fixed; inset: auto 16px calc(16px + env(safe-area-inset-bottom, 0px)); padding: 14px 16px; border-radius: 12px; background: #f3f7ea; color: #12301c; font: 600 16px/1.4 system-ui, sans-serif }
+</style>
+</head>
+<body>
+<canvas id="lienzo" role="img" aria-label="Juego de defensa de torres en la selva, visto desde arriba"></canvas>
+<div id="orilla" aria-hidden="true"></div>
+<p id="falla" hidden>No se pudo cargar una imagen del juego. Ciérralo y ábrelo otra vez.</p>
+<script>
+window.SELVA_ARCHIVOS = {
+figuras: 'upload-496e53613dc2fb32.bin', peso: 1918933,
+'audio/base.mp3': 'upload-2a64a4d017084699.mp3',
+'audio/tambores.mp3': 'upload-5af92cc2f3d1e7ce.mp3',
+'audio/tension.mp3': 'upload-c3e55357264c7d47.mp3'
+};
+</script>
+<script src="upload-c02f0d89c945ea51.js"></script>
+</body>
+</html>
