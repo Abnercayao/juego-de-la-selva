@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="Juego de la selva">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="upload-0e9541b7b0645436.png">
-<link rel="icon" type="image/png" href="upload-0e9541b7b0645436.png">
+<link rel="apple-touch-icon" sizes="180x180" href="upload-327c551768aacf44.png">
+<link rel="icon" type="image/png" sizes="180x180" href="upload-327c551768aacf44.png">
 <style>
 :root { color-scheme: dark }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #071410; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent }
@@ -29,12 +29,33 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #071410; ove
 <script src="tabla.js"></script>
 <script>
 window.SELVA_ARCHIVOS = {
-paquete: 'upload-7e4f5ac2947d2752.bin', peso: 6730870,
+paquete: 'upload-1e0fdcacedf65a29.bin', peso: 6881448,
 'audio/base.mp3': 'upload-2a64a4d017084699.mp3',
 'audio/tambores.mp3': 'upload-5af92cc2f3d1e7ce.mp3',
-'audio/tension.mp3': 'upload-c3e55357264c7d47.mp3', 'audio/sf-base.mp3': 'upload-87ebe39506a5b18e.mp3', 'audio/sf-tambores.mp3': 'upload-bb5b1c151398cba0.mp3', 'audio/sf-tension.mp3': 'upload-3f786ce2d9e29ad9.mp3'
+'audio/tension.mp3': 'upload-c3e55357264c7d47.mp3',
+'audio/sf-base.mp3': 'upload-87ebe39506a5b18e.mp3',
+'audio/sf-tambores.mp3': 'upload-bb5b1c151398cba0.mp3',
+'audio/sf-tension.mp3': 'upload-3f786ce2d9e29ad9.mp3'
 };
 window.SELVA_PROPIO = true;
+(function () { // al abrir, pregunta si hay una versión más nueva; si la hay, recarga una sola vez, nunca a media partida ni mientras se escribe el apodo. Sin internet no hace nada
+const mia = window.SELVA_ARCHIVOS.paquete, MARCA = 'selva-version', aqui = location.href.split('#')[0]; let otra = '', ult = 0, reloj = 0, va = false;
+try { if (sessionStorage.getItem('selva-salta')) { sessionStorage.removeItem('selva-salta'); window.SELVA_SALTA = 1; } } catch (e) { }
+const pide = (u, c) => { const a = window.AbortController ? new AbortController() : null, t = setTimeout(() => { if (a) a.abort(); }, 8000), z = () => clearTimeout(t); return fetch(u, a ? { cache: c, signal: a.signal } : { cache: c }).then(r => { if (!r.ok) throw new Error('red'); return r.text(); }).then(q => { z(); return q; }, e => { z(); throw e; }); };
+const libre = () => { const s = window.__selva; return !document.hidden && (!s || !!s.quieto); }, ya = () => { try { return localStorage.getItem(MARCA) === otra; } catch (e) { return true; } }; // si no puede anotar que ya recargó, no recarga: así nunca entra en bucle
+const para = () => { otra = ''; va = false; clearInterval(reloj); reloj = 0; };
+function cambia() {
+if (va || !otra || !libre()) return; if (ya()) return para(); va = true;
+Promise.all([pide(aqui, 'reload'), pide('tabla.js', 'reload').catch(() => '')]).then(() => {
+if (!libre()) { va = false; return; } // empezó a jugar mientras tanto: espera
+try { localStorage.setItem(MARCA, otra); } catch (e) { } if (!ya()) return para();
+try { if (window.__selva && window.__selva.pantalla === 'portada') sessionStorage.setItem('selva-salta', '1'); } catch (e) { }
+clearInterval(reloj); location.reload();
+}, para);
+}
+function mira() { if (otra || Date.now() - ult < 60000) return; ult = Date.now(); pide(aqui, 'no-store').then(q => { const m = /paquete: '([^']+)'/.exec(q); if (!m || m[1] === mia) return; otra = m[1]; if (ya()) return para(); cambia(); if (otra && !reloj) reloj = setInterval(cambia, 700); }, () => { }); }
+mira(); document.addEventListener('visibilitychange', () => { if (!document.hidden) mira(); }); // el ícono del celular a veces vuelve sin cargar la página otra vez
+})();
 (function () { // baja un solo paquete: primero el código, luego las figuras y al final los mapas, mientras ya se juega
 const donde = window.SELVA_ARCHIVOS, listas = {}; let avance = 0, avisa = null, si, no, corre = false, lista = false;
 const base = new Promise((a, b) => { si = a; no = b; }); base.catch(() => {});
@@ -49,7 +70,7 @@ avance = Math.max(avance, Math.min(1, n / fin)); if (avisa && !lista) avisa(avan
 while (k < ind.piezas.length && n >= ini + ind.piezas[k][1]) {
 const [q, l] = ind.piezas[k++], t = b.slice(ini, ini + l); ini += l;
 if (q === 'juego.js') { if (!corre) { corre = true; const s = document.createElement('script'); s.src = URL.createObjectURL(new Blob([t], { type: 'text/javascript' })); document.body.appendChild(s); } }
-else if (!listas[q]) listas[q] = URL.createObjectURL(new Blob([t], { type: 'image/webp' }));
+else if (!listas[q]) listas[q] = URL.createObjectURL(new Blob([t], { type: q.startsWith('img/') ? 'image/webp' : 'font/woff2' }));
 if (k === ind.base) { lista = true; si(); }
 }
 };
@@ -58,7 +79,7 @@ if (r.body && r.body.getReader) { const l = r.body.getReader(); for (;;) { const
 if (!ind || k < ind.piezas.length) throw new Error('incompleto');
 }
 const otra = v => baja().catch(() => { if (v < 3) return new Promise(s => setTimeout(s, 1200 * (v + 1))).then(() => otra(v + 1)); no(new Error('red')); if (!corre) document.getElementById('falla').hidden = false; });
-otra(0);
+let ya = false; const va = () => { if (!ya) { ya = true; otra(0); } }, ic = new Image(); ic.onload = ic.onerror = va; setTimeout(va, 1500); ic.src = document.querySelector('link[rel=apple-touch-icon]').href; // primero el ícono, que pesa poco: así ya está cuando se agrega el juego a inicio
 })();
 </script>
 </body>
