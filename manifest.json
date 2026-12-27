@@ -1,0 +1,13 @@
+{
+"name": "Juego de la selva",
+"short_name": "Juego de la selva",
+"lang": "es-PE",
+"start_url": "./",
+"scope": "./",
+"display": "standalone",
+"display_override": ["fullscreen", "standalone"],
+"orientation": "landscape",
+"background_color": "#071410",
+"theme_color": "#071410",
+"icons": [{ "src": "upload-0e9541b7b0645436.png", "sizes": "512x512", "type": "image/png" }]
+}
